@@ -259,7 +259,13 @@ final class Bar {
                 case MotionEvent.ACTION_MOVE:
                     on = press.move(e.getX(), e.getY());
                     break;
-                default: // up, cancel, a second finger
+                case MotionEvent.ACTION_UP:
+                    if (press.lifted(e.getEventTime() - e.getDownTime(), holdMs) && v.isShown()) {
+                        v.performClick();
+                    }
+                    on = false;
+                    break;
+                default: // cancel, a second finger
                     press.cancel();
                     on = false;
                     break;

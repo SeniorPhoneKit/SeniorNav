@@ -42,6 +42,24 @@ public class PressTest {
         assertFalse(press.held());
     }
 
+    @Test public void aLongEnoughPressCountsEvenIfTheClockIsLate() {
+        press.down(100, 20);
+        assertTrue(press.lifted(320, 300));
+        assertFalse(press.held());
+    }
+
+    @Test public void aLiftNeverCountsTwiceOrTooEarlyOrAfterSliding() {
+        press.down(100, 20);
+        assertTrue(press.held());
+        assertFalse(press.lifted(320, 300));
+        press.down(100, 20);
+        assertFalse(press.lifted(299, 300));
+        assertFalse(press.held());
+        press.down(100, 20);
+        press.move(200, 20);
+        assertFalse(press.lifted(500, 300));
+    }
+
     @Test public void theNextTouchStartsAfresh() {
         press.down(100, 20);
         press.move(200, 20);

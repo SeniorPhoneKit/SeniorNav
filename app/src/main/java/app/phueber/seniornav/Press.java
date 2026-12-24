@@ -51,9 +51,20 @@ final class Press {
         return waiting;
     }
 
-    /** Lifted, cancelled or a second finger. */
+    /** Cancelled or a second finger. */
     void cancel() {
         waiting = false;
+    }
+
+    /**
+     * The finger lifted after resting this long: true if the press counts and
+     * has not yet. On a busy phone the lift can be handled before the clock
+     * that calls {@link #held}; a press that was long enough must not be lost.
+     */
+    boolean lifted(long restedMs, int holdMs) {
+        boolean counts = waiting && restedMs >= holdMs;
+        waiting = false;
+        return counts;
     }
 
     /** The hold time is over: true if the press counts, at most once per touch. */
