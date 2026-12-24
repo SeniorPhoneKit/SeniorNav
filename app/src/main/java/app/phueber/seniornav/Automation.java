@@ -29,8 +29,9 @@ final class Automation {
     static final String EXTRA_BACK = "back";
     /** BAR_COLOUR: "dark" or "light". */
     static final String EXTRA_COLOUR = "colour";
-    /** BAR_PRESS: "tap", "short" or "long" (Press.parse). */
-    static final String EXTRA_PRESS = "press";
+    /** BAR_PRESS: milliseconds (Touch.holdExtra) and/or "on"/"off" (Touch.slidingExtra). */
+    static final String EXTRA_SHORTEST_PRESS = "shortest_press";
+    static final String EXTRA_IGNORE_SLIDING = "ignore_sliding";
     /** BAR_UNLOCKED: "on" (hide the bar while unlocked) or "off". */
     static final String EXTRA_HIDE = "hide";
     /** PULLDOWN: "on" (block pulling down while locked) or "off". */

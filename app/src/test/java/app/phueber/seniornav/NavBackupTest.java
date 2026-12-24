@@ -15,7 +15,7 @@ public class NavBackupTest {
     private static NavBackup sample() {
         VolumeLimits[] l = {new VolumeLimits(2, 5), new VolumeLimits(1, VolumeLimits.NO_MAX),
                 new VolumeLimits(3, VolumeLimits.NO_MAX)};
-        return new NavBackup(true, true, Press.Mode.SHORT, false, true, "uudd", VolumeKeys.Mode.LIMITS, l);
+        return new NavBackup(true, true, new Touch.Setting(true, 125), false, true, "uudd", VolumeKeys.Mode.LIMITS, l);
     }
 
     private static void assertSame(NavBackup a, NavBackup b) {
@@ -44,7 +44,7 @@ public class NavBackupTest {
         assertSame(sample(), back);
         assertTrue(back.backRight);
         assertTrue(back.lightBar);
-        assertEquals(Press.Mode.SHORT, back.press);
+        assertEquals(new Touch.Setting(true, 125), back.touch);
         assertFalse(back.hideUnlocked);
         assertTrue(back.blockPullDown);
         assertEquals("UUDD", back.pattern);
@@ -55,7 +55,7 @@ public class NavBackupTest {
     }
 
     @Test public void defaultsRoundTripWithoutPattern() throws Exception {
-        NavBackup d = new NavBackup(false, false, Press.Mode.TAP, true, false, null, VolumeKeys.Mode.NORMAL, null);
+        NavBackup d = new NavBackup(false, false, Touch.Setting.NORMAL, true, false, null, VolumeKeys.Mode.NORMAL, null);
         assertFalse(d.toSettings().containsKey("pattern"));
         assertSame(d, viaFile(d));
     }
@@ -65,7 +65,7 @@ public class NavBackupTest {
         NavBackup b = NavBackup.fromSettings((Map<String, Object>) Json.parse("{}"));
         assertFalse(b.backRight);
         assertFalse(b.lightBar);
-        assertEquals(Press.Mode.TAP, b.press); // an older file: as before
+        assertEquals(Touch.Setting.NORMAL, b.touch); // an older file: as before
         assertTrue(b.hideUnlocked);
         assertFalse(b.blockPullDown); // an older file: the pull-down stays allowed
         assertNull(b.pattern);
@@ -87,7 +87,10 @@ public class NavBackupTest {
     @Test public void wrongTypesAndInvalidValuesAreMalformed() throws Exception {
         assertMalformed("{\"backRight\":\"yes\"}");
         assertMalformed("{\"lightBar\":1}");
-        assertMalformed("{\"press\":\"hard\"}");
+        assertMalformed("{\"shortestPress\":\"125\"}");
+        assertMalformed("{\"shortestPress\":1001}");
+        assertMalformed("{\"shortestPress\":-1}");
+        assertMalformed("{\"ignoreSliding\":\"on\"}");
         assertMalformed("{\"pattern\":\"UUUU\"}");
         assertMalformed("{\"pattern\":\"UD\"}");
         assertMalformed("{\"pattern\":\"UDXD\"}");

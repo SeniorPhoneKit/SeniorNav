@@ -14,6 +14,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -49,6 +50,15 @@ public final class MainActivity extends Activity {
         }
     };
 
+    private final TouchGuard touch = new TouchGuard(() -> TouchSetting.now(this));
+    /** The try-out field of the touch setting. */
+    private TouchTrial trial;
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        return touch.dispatch(getWindow(), e, super::dispatchTouchEvent);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -81,6 +91,7 @@ public final class MainActivity extends Activity {
     }
 
     private void build() {
+        LauncherTouch.follow(this);
         content.removeAllViews();
         LockState lock = LauncherLock.read(this);
         boolean locked = lock.locked;
@@ -138,7 +149,7 @@ public final class MainActivity extends Activity {
         if (!locked) {
             addSidesSection();
             addColourSection();
-            addPressSection();
+            addTouchSection();
             addUnlockedSection();
             addPullDownSection(lock);
             addPatternSection(lock);
@@ -251,17 +262,72 @@ public final class MainActivity extends Activity {
         return b;
     }
 
-    /** How firmly Back and Home must be pressed, against fingers that brush over the bar. */
-    private void addPressSection() {
-        heading(R.string.press_heading);
-        content.addView(Ui.text(this, getString(R.string.press_what), Ui.TEXT_BODY), Ui.fullWidth(this, 8));
-        Press.Mode now = NavStore.press(this);
-        choice(getString(R.string.press_tap), now == Press.Mode.TAP,
-                () -> NavStore.setPress(this, Press.Mode.TAP));
-        choice(getString(R.string.press_short), now == Press.Mode.SHORT,
-                () -> NavStore.setPress(this, Press.Mode.SHORT));
-        choice(getString(R.string.press_long), now == Press.Mode.LONG,
-                () -> NavStore.setPress(this, Press.Mode.LONG));
+    /**
+     * Which touches count, against fingers that brush over the bar. SeniorLauncher's
+     * setting goes for the whole phone, so with it there is only a line here.
+     * Everything in this section takes a normal tap, so no value locks the
+     * helper out of changing it.
+     */
+    private void addTouchSection() {
+        heading(R.string.touch_heading);
+        Touch.Setting shared = LauncherTouch.last();
+        if (shared != null) {
+            String value = shared.holdMs > 0 ? getString(R.string.touch_hold, shared.holdMs)
+                    : getString(shared.ignoresSliding() ? R.string.touch_shared_sliding : R.string.touch_hold_none);
+            content.addView(Ui.text(this, getString(R.string.touch_shared, value), Ui.TEXT_BODY),
+                    Ui.fullWidth(this, 8));
+            return;
+        }
+        Touch.Setting s = NavStore.touch(this);
+        content.addView(Ui.text(this, getString(R.string.touch_what), Ui.TEXT_BODY), Ui.fullWidth(this, 8));
+        content.addView(Ui.bold(this, getString(R.string.touch_sliding), Ui.TEXT_BODY), Ui.fullWidth(this, 16));
+        if (s.holdMs > 0) {
+            // Part of a shortest press; a switch here would say something else.
+            content.addView(Ui.text(this, getString(R.string.touch_sliding_included), Ui.TEXT_BODY),
+                    Ui.fullWidth(this, 8));
+        } else {
+            normalTap(choice(getString(R.string.touch_off), !s.slidingChoice(),
+                    () -> NavStore.setTouch(this, s.withSliding(false))));
+            normalTap(choice(getString(R.string.touch_on), s.slidingChoice(),
+                    () -> NavStore.setTouch(this, s.withSliding(true))));
+        }
+        content.addView(Ui.bold(this, s.holdMs == 0 ? getString(R.string.touch_hold_none)
+                : getString(R.string.touch_hold, s.holdMs), Ui.TEXT_BODY), Ui.fullWidth(this, 24));
+        LinearLayout row = new LinearLayout(this);
+        Button shorter = Ui.outlined(this, getString(R.string.touch_shorter));
+        Button longer = Ui.outlined(this, getString(R.string.touch_longer));
+        normalTap(row);
+        shorter.setEnabled(s.holdMs > 0);
+        longer.setEnabled(s.holdMs < Touch.MAX_HOLD_MS);
+        shorter.setAlpha(shorter.isEnabled() ? 1f : 0.4f);
+        longer.setAlpha(longer.isEnabled() ? 1f : 0.4f);
+        shorter.setOnClickListener(v -> NavStore.setTouch(this, s.step(false)));
+        longer.setOnClickListener(v -> NavStore.setTouch(this, s.step(true)));
+        LinearLayout.LayoutParams left = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        left.setMarginEnd(Ui.dp(this, 12));
+        row.addView(shorter, left);
+        row.addView(longer, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        content.addView(row, Ui.fullWidth(this, 8));
+
+        // One field for the screen's life, so a changed value judges the last press again.
+        if (trial == null) {
+            trial = new TouchTrial(this, () -> NavStore.touch(this));
+            trial.setTextSize(Ui.TEXT_BODY);
+            trial.setTextColor(Ui.color(Palette.Role.TEXT));
+            trial.setGravity(android.view.Gravity.CENTER);
+            trial.setMinHeight(Ui.dp(this, 120));
+            int p = Ui.dp(this, 12);
+            trial.setPadding(p, p, p, p);
+            trial.setBackground(Ui.ripple(this, Palette.Role.PRESS_ON_CARD, Ui.color(Palette.Role.CARD),
+                    Ui.color(Palette.Role.OUTLINE), 24));
+        }
+        trial.refresh();
+        content.addView(trial, Ui.fullWidth(this, 16));
+    }
+
+    private static void normalTap(View v) {
+        TouchGuard.rule(v, Touch.Rule.ALWAYS);
     }
 
     /** Whether the bar steps aside while the helper has unlocked SeniorLauncher. */

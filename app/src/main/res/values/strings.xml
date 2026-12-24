@@ -36,11 +36,22 @@
     <string name="colour_dark">Dark bar</string>
     <string name="colour_light">Light bar</string>
     <string name="sides_chosen">✓ %1$s (chosen)</string>
-    <string name="press_heading">Pressing Back and Home</string>
-    <string name="press_what">If fingers often brush the bar by accident, choose a press: hold the button until the phone buzzes.</string>
-    <string name="press_tap">Tap</string>
-    <string name="press_short">Short press</string>
-    <string name="press_long">Longer press</string>
+    <string name="touch_heading">Touch</string>
+    <string name="touch_what">Against fingers that brush Back and Home by accident. With a shortest press, hold the button until the phone buzzes.</string>
+    <string name="touch_shared">Set on the home screen, under Settings, Touch. %1$s</string>
+    <string name="touch_shared_sliding">Sliding fingers are ignored.</string>
+    <string name="touch_sliding">Ignore sliding fingers</string>
+    <string name="touch_sliding_included">On, as part of the shortest press.</string>
+    <string name="touch_on">On</string>
+    <string name="touch_off">Off</string>
+    <string name="touch_hold">Shortest press: %1$d ms</string>
+    <string name="touch_hold_none">Shortest press: 0 ms, every tap counts</string>
+    <string name="touch_shorter">− Shorter</string>
+    <string name="touch_longer">+ Longer</string>
+    <string name="touch_trial">Press here to try</string>
+    <string name="touch_trial_counts">Last press: %1$d ms, counts</string>
+    <string name="touch_trial_short">Last press: %1$d ms, too short</string>
+    <string name="touch_trial_slid">Last press: %1$d ms, slid, does not count</string>
 
     <string name="nav_heading">Navigation buttons</string>
     <string name="nav_three_button">This phone uses 3-button navigation.</string>

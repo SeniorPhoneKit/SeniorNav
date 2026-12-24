@@ -68,12 +68,7 @@ public final class AutomationReceiver extends BroadcastReceiver {
                 }
                 break;
             case BAR_PRESS:
-                Press.Mode firm = Press.parse(intent.getStringExtra(Automation.EXTRA_PRESS));
-                if (firm == null) {
-                    Log.w(TAG, "BAR_PRESS needs extra press=tap, short or long");
-                } else {
-                    NavStore.setPress(ctx, firm);
-                }
+                barPress(ctx, intent);
                 break;
             case BACK:
                 press(AccessibilityService.GLOBAL_ACTION_BACK);
@@ -112,6 +107,21 @@ public final class AutomationReceiver extends BroadcastReceiver {
                 }
                 break;
         }
+    }
+
+    private static void barPress(Context ctx, Intent intent) {
+        String ms = intent.getStringExtra(Automation.EXTRA_SHORTEST_PRESS);
+        String slide = intent.getStringExtra(Automation.EXTRA_IGNORE_SLIDING);
+        Integer hold = Touch.holdExtra(ms);
+        Boolean ignore = Touch.slidingExtra(slide);
+        if ((ms == null && slide == null) || (ms != null && hold == null) || (slide != null && ignore == null)) {
+            Log.w(TAG, "BAR_PRESS needs extra shortest_press (0 to 1000) and/or ignore_sliding (on or off)");
+            return;
+        }
+        Touch.Setting s = NavStore.touch(ctx);
+        if (hold != null) s = s.withHold(hold);
+        if (ignore != null) s = s.withSliding(ignore);
+        NavStore.setTouch(ctx, s);
     }
 
     /** Sets the min and/or max sent, in the stream's steps, kept within what the phone has. */

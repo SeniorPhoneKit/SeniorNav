@@ -14,7 +14,8 @@ import android.content.SharedPreferences;
  *   so it survives a restart of the service or the phone.
  * - back_right: the button order. Default Back on the left, Home on the right.
  * - light_bar: white bar with dark icons. Default dark bar with white icons.
- * - press: how firmly Back and Home must be pressed (Press.Mode). Default tap.
+ * - touch_ignore_sliding, touch_hold_ms: which touches count (Touch.Setting).
+ *   Default every tap. Only used while SeniorLauncher shares no setting of its own.
  * - hide_unlocked: the bar steps aside while SeniorLauncher's lock is in use
  *   but open (the helper has the phone). Default on.
  * - block_pulldown: while SeniorLauncher is locked, the notifications and
@@ -29,7 +30,8 @@ final class NavStore {
     static final String KEY_PAUSED = "paused";
     static final String KEY_BACK_RIGHT = "back_right";
     static final String KEY_LIGHT_BAR = "light_bar";
-    static final String KEY_PRESS = "press";
+    static final String KEY_TOUCH_SLIDING = "touch_ignore_sliding";
+    static final String KEY_TOUCH_HOLD = "touch_hold_ms";
     static final String KEY_HIDE_UNLOCKED = "hide_unlocked";
     static final String KEY_BLOCK_PULLDOWN = "block_pulldown";
     static final String KEY_PATTERN = "pattern";
@@ -68,13 +70,13 @@ final class NavStore {
         prefs(c).edit().putBoolean(KEY_LIGHT_BAR, light).apply();
     }
 
-    static Press.Mode press(Context c) {
-        Press.Mode m = Press.parse(prefs(c).getString(KEY_PRESS, null));
-        return m == null ? Press.Mode.TAP : m;
+    static Touch.Setting touch(Context c) {
+        SharedPreferences p = prefs(c);
+        return new Touch.Setting(p.getBoolean(KEY_TOUCH_SLIDING, false), p.getInt(KEY_TOUCH_HOLD, 0));
     }
 
-    static void setPress(Context c, Press.Mode mode) {
-        prefs(c).edit().putString(KEY_PRESS, mode.id).apply();
+    static void setTouch(Context c, Touch.Setting s) {
+        prefs(c).edit().putBoolean(KEY_TOUCH_SLIDING, s.slidingChoice()).putInt(KEY_TOUCH_HOLD, s.holdMs).apply();
     }
 
     static boolean hideUnlocked(Context c) {
@@ -147,7 +149,7 @@ final class NavStore {
         VolumeLimits.Stream[] streams = VolumeLimits.Stream.values();
         VolumeLimits[] limits = new VolumeLimits[streams.length];
         for (VolumeLimits.Stream s : streams) limits[s.ordinal()] = limits(c, s);
-        return new NavBackup(backRight(c), lightBar(c), press(c), hideUnlocked(c), blockPullDown(c), pattern(c),
+        return new NavBackup(backRight(c), lightBar(c), touch(c), hideUnlocked(c), blockPullDown(c), pattern(c),
                 volumeKeys(c), limits);
     }
 
@@ -160,7 +162,8 @@ final class NavStore {
         SharedPreferences.Editor e = prefs(c).edit()
                 .putBoolean(KEY_BACK_RIGHT, b.backRight)
                 .putBoolean(KEY_LIGHT_BAR, b.lightBar)
-                .putString(KEY_PRESS, b.press.id)
+                .putBoolean(KEY_TOUCH_SLIDING, b.touch.slidingChoice())
+                .putInt(KEY_TOUCH_HOLD, b.touch.holdMs)
                 .putBoolean(KEY_HIDE_UNLOCKED, b.hideUnlocked)
                 .putBoolean(KEY_BLOCK_PULLDOWN, b.blockPullDown)
                 .putString(KEY_VOLUME_KEYS, b.volumeKeys.id);

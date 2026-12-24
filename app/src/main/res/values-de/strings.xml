@@ -34,11 +34,22 @@
     <string name="colour_dark">Dunkle Leiste</string>
     <string name="colour_light">Helle Leiste</string>
     <string name="sides_chosen">✓ %1$s (gewählt)</string>
-    <string name="press_heading">Zurück und Start drücken</string>
-    <string name="press_what">Wenn Finger die Leiste oft aus Versehen streifen, wählen Sie Drücken: die Taste halten, bis das Telefon vibriert.</string>
-    <string name="press_tap">Antippen</string>
-    <string name="press_short">Kurz drücken</string>
-    <string name="press_long">Länger drücken</string>
+    <string name="touch_heading">Berühren</string>
+    <string name="touch_what">Gegen Finger, die Zurück und Start aus Versehen streifen. Mit einem kürzesten Druck: die Taste halten, bis das Telefon vibriert.</string>
+    <string name="touch_shared">Wird auf der Startseite eingestellt, unter Einstellungen, Berühren. %1$s</string>
+    <string name="touch_shared_sliding">Streifende Finger werden ignoriert.</string>
+    <string name="touch_sliding">Streifende Finger ignorieren</string>
+    <string name="touch_sliding_included">Ein, gehört zum kürzesten Druck.</string>
+    <string name="touch_on">Ein</string>
+    <string name="touch_off">Aus</string>
+    <string name="touch_hold">Kürzester Druck: %1$d ms</string>
+    <string name="touch_hold_none">Kürzester Druck: 0 ms, jedes Tippen zählt</string>
+    <string name="touch_shorter">− Kürzer</string>
+    <string name="touch_longer">+ Länger</string>
+    <string name="touch_trial">Zum Ausprobieren hier drücken</string>
+    <string name="touch_trial_counts">Letzter Druck: %1$d ms, zählt</string>
+    <string name="touch_trial_short">Letzter Druck: %1$d ms, zu kurz</string>
+    <string name="touch_trial_slid">Letzter Druck: %1$d ms, gestreift, zählt nicht</string>
 
     <string name="nav_heading">Navigationstasten</string>
     <string name="nav_three_button">Dieses Telefon nutzt die Bedienung über 3 Schaltflächen.</string>
