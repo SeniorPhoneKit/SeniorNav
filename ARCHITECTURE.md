@@ -81,10 +81,11 @@ while the pull-down is blocked, whether the event came from System UI), and
 | `PullDown` | Pure: when blocking the pull-down applies (setting, locked, not on the keyguard, screen on, no screensaver), whether the lock is in use (the screen's one line), the strip's height (status bar inset, cutout, `status_bar_height`, 24dp) and the gap between two closes of the shade. Unit tested. |
 | `LockState` | Pure: SeniorLauncher's lock as read (answered, new enough, locked, PIN set) and whether the bar steps aside while unlocked. Unit tested. |
 | `Bar` | The bar's view (Back left, Home right, or swapped by the helper's choice; always the screen's left/right, also in RTL; each half the width, icon plus word; dark bar with white, or light bar with near-black and a grey top line) and its window parameters; reads the system navigation bar height. Also the pull-down strip's window parameters and the status bar height. |
-| `MainActivity` | The helper's screen: status in words and colour ("hidden while unlocked" too), "paused by automation" with Show the bar again, the button order, the bar colour, hide while unlocked, block the pull-down while locked (with the card on other ways in, `PullDownWays`), the volume pattern (record, show, remove), the locked volume-button mode and the limits with the Do Not Disturb hint (all hidden while locked), the button to Accessibility settings, a "How? Show the steps" button (`Steps`) under each setup action that is still needed, the "Allow restricted settings" hint (Android 13+), the navigation mode and the advice to use 3-button navigation, and Backup (save to / load from a file, hidden while locked). Back at the bottom goes home in one tap (hidden while the bar is on, see `NavBar`). |
+| `Press` | Pure: the press modes (tap; hold 300 ms; hold 600 ms) and the decision for one touch: it counts once the finger has rested for the hold time without wandering more than 24dp, at most once. `Bar` feeds it touches and runs the clock; it acts while the finger still rests, so the buzz says "let go". Screen readers click at once (`performClick`). Unit tested. |
+| `MainActivity` | The helper's screen: status in words and colour ("hidden while unlocked" too), "paused by automation" with Show the bar again, the button order, the bar colour, how firmly to press, hide while unlocked, block the pull-down while locked (with the card on other ways in, `PullDownWays`), the volume pattern (record, show, remove), the locked volume-button mode and the limits with the Do Not Disturb hint (all hidden while locked), the button to Accessibility settings, a "How? Show the steps" button (`Steps`) under each setup action that is still needed, the "Allow restricted settings" hint (Android 13+), the navigation mode and the advice to use 3-button navigation, and Backup (save to / load from a file, hidden while locked). Back at the bottom goes home in one tap (hidden while the bar is on, see `NavBar`). |
 | `Steps` | "How? Show the steps" and the card it opens: numbered steps (string arrays, in the words Android shows), notes for other phones, the setup action itself and Back, which closes the card. The screen keeps one short line per task; the full steps only on demand. The same in every Senior app. Used for turning the service on (with the restricted-setting unlock and App info on Android 13+), 3-button navigation and Do Not Disturb access. Helper-facing, so the card, its buttons and the "How? Show the steps" trigger use normal Android sizes (16sp text, 20sp bold title, 48dp buttons, 44dp trigger; named `HELPER_*` constants in `Steps`), not the big senior sizes of `Ui`, which every senior screen keeps. |
-| `NavStore` | The settings, `paused`, `back_right`, `light_bar`, `hide_unlocked`, `block_pulldown`, `pattern`, `volume_keys` and the limits (`ring_min`/`ring_max`, `media_min`/`media_max`, `alarm_min`), in one SharedPreferences file that the service, the screen and the receiver share. |
-| `AutomationReceiver` | Exported; BAR_HIDE/BAR_SHOW/BAR_SIDES/BAR_COLOUR/BAR_UNLOCKED/VOLUME_KEYS/VOLUME_LIMIT/PATTERN_REMOVE/PULLDOWN write `NavStore`, BACK/HOME go to `NavBarService.perform`. BACK/HOME and BAR_HIDE are rate-limited (`AutomationLimit`). |
+| `NavStore` | The settings, `paused`, `back_right`, `light_bar`, `press`, `hide_unlocked`, `block_pulldown`, `pattern`, `volume_keys` and the limits (`ring_min`/`ring_max`, `media_min`/`media_max`, `alarm_min`), in one SharedPreferences file that the service, the screen and the receiver share. |
+| `AutomationReceiver` | Exported; BAR_HIDE/BAR_SHOW/BAR_SIDES/BAR_COLOUR/BAR_PRESS/BAR_UNLOCKED/VOLUME_KEYS/VOLUME_LIMIT/PATTERN_REMOVE/PULLDOWN write `NavStore`, BACK/HOME go to `NavBarService.perform`. BACK/HOME and BAR_HIDE are rate-limited (`AutomationLimit`). |
 | `AutomationLimit` | Pure: at most one automation action a second, six a minute, then a two-minute cooldown. Unit tested. |
 | `Automation` | Pure: action names, which command an action is, the `back` extra (`left`/`right`), the `colour` extra (`dark`/`light`), on/off, the `stream` extra and the volume steps. Unit tested. |
 | `NavSettings` | Reads the enabled-services setting, the navigation mode and the fingerprint-swipe setting; opens Accessibility settings, App info, System navigation (no public action exists, so known AOSP screens are tried, then general Settings) and the System page with Gestures. |
@@ -92,7 +93,7 @@ while the pull-down is blocked, whether the event came from System UI), and
 | `Ui` | Shared buttons and the screen frame, as in the other Senior apps. |
 | `NavBar` | Whether the senior can rely on the bar (`NavBarService.barVisible`, the rule `BarProvider` publishes; also true while it is hidden because the helper unlocked). While it is, the pinned Back button is hidden, since the bar already has Back and Home; shown again while it is paused or not running. Re-checked whenever a screen gets focus and on every `BarProvider` change while attached. |
 | `BarProvider` | Exported, read-only: tells the other Senior apps whether they need no Back of their own (see Bar state for other apps). |
-| `NavBackup` | Pure: the saved settings (sides, colour, hide while unlocked, block pull-down, pattern, volume-key mode, limits) to and from a backup entry, validated with `VolumePattern` and `VolumeKeys`. Unit tested. |
+| `NavBackup` | Pure: the saved settings (sides, colour, press, hide while unlocked, block pull-down, pattern, volume-key mode, limits) to and from a backup entry, validated with `VolumePattern` and `VolumeKeys`. Unit tested. |
 | `NavSettingsBackup` | Exports this app's backup file from `NavStore` and restores one into it (refused while locked). Used by the screen and `BackupProvider`. |
 | `BackupProvider` | Exported, `call` only: "export" and "import" for SeniorLauncher's all-apps backup; answers only SeniorLauncher and this app. |
 | `Backup`, `Json` | Pure: the family's backup file (envelope, version check, typed reads) and a small JSON reader/writer; the same in every Senior app. Unit tested. |
@@ -109,7 +110,8 @@ Pure classes have JVM tests in `app/src/test`; Android-facing classes have none.
 
 Automation apps (Trigly, Tasker, ...) send explicit broadcasts to the exported
 `AutomationReceiver`: `BAR_HIDE`, `BAR_SHOW`, `BAR_SIDES` (extra `back` =
-`left`/`right`), `BAR_COLOUR` (extra `colour` = `dark`/`light`), `BACK`, `HOME`,
+`left`/`right`), `BAR_COLOUR` (extra `colour` = `dark`/`light`),
+`BAR_PRESS` (extra `press` = `tap`/`short`/`long`), `BACK`, `HOME`,
 `BAR_UNLOCKED` (extra `hide` = `on`/`off`), `VOLUME_KEYS` (extra `mode` =
 `normal`/`limits`/`off`), `VOLUME_LIMIT` (extra `stream` =
 `ring`/`media`/`alarm`, `min` and/or `max` in the stream's steps, `max` also
@@ -128,8 +130,8 @@ the volume itself anyway.
 - **Settings through `NavStore`, one signal.** The receiver only writes
   SharedPreferences. The service registers an `OnSharedPreferenceChangeListener`
   while connected: `paused` and `hide_unlocked` trigger `refresh()` (hidden = screen off OR
-  screensaver OR lock screen OR paused OR hidden while unlocked), `back_right`
-  and `light_bar` rebuild the window, `pattern` and `volume_keys` switch key
+  screensaver OR lock screen OR paused OR hidden while unlocked), `back_right`,
+  `light_bar` and `press` rebuild the window, `pattern` and `volume_keys` switch key
   filtering, `volume_keys` and the limits re-apply the limits. The main screen listens the same
   way while resumed. All three run in one process, so they share one
   SharedPreferences instance and `apply()` notifies at once. Being on disk,
@@ -156,7 +158,7 @@ the volume itself anyway.
   the helper's "Show the bar again" wins; the main screen says "paused by
   automation" in words. `NavStore.setPaused` does nothing when the value is
   unchanged, so repeated identical commands do not wake the other apps'
-  observers; `back_right` and `light_bar` need no such check, because
+  observers; `back_right`, `light_bar` and `press` need no such check, because
   SharedPreferences notifies only on a real change. The bar's own buttons and
   the main screen are never limited. The limits live in memory and start over
   with the process. Not bounded: `BAR_SIDES`/`BAR_COLOUR` alternating values
@@ -351,7 +353,7 @@ JSON, `{"format": "seniorphonekit-backup", "version": 1, "created": …,
 SeniorLauncher's "all Senior apps" file has the same shape with one entry per
 app; this app takes only its own entry from either.
 
-- **What is saved** (`NavBackup`): `backRight`, `lightBar`,
+- **What is saved** (`NavBackup`): `backRight`, `lightBar`, `press` (missing in older files: `tap`),
   `hideWhileUnlocked`, `blockPullDown` (missing in older files: off), `pattern` (absent when none), `volumeKeys`
   (`normal`/`limits`/`off`) and `limits` per stream (`min`, and `max` for ring
   and media, absent for "up to the top"). Not saved: whether the service is

@@ -14,6 +14,7 @@ import android.content.SharedPreferences;
  *   so it survives a restart of the service or the phone.
  * - back_right: the button order. Default Back on the left, Home on the right.
  * - light_bar: white bar with dark icons. Default dark bar with white icons.
+ * - press: how firmly Back and Home must be pressed (Press.Mode). Default tap.
  * - hide_unlocked: the bar steps aside while SeniorLauncher's lock is in use
  *   but open (the helper has the phone). Default on.
  * - block_pulldown: while SeniorLauncher is locked, the notifications and
@@ -28,6 +29,7 @@ final class NavStore {
     static final String KEY_PAUSED = "paused";
     static final String KEY_BACK_RIGHT = "back_right";
     static final String KEY_LIGHT_BAR = "light_bar";
+    static final String KEY_PRESS = "press";
     static final String KEY_HIDE_UNLOCKED = "hide_unlocked";
     static final String KEY_BLOCK_PULLDOWN = "block_pulldown";
     static final String KEY_PATTERN = "pattern";
@@ -64,6 +66,15 @@ final class NavStore {
 
     static void setLightBar(Context c, boolean light) {
         prefs(c).edit().putBoolean(KEY_LIGHT_BAR, light).apply();
+    }
+
+    static Press.Mode press(Context c) {
+        Press.Mode m = Press.parse(prefs(c).getString(KEY_PRESS, null));
+        return m == null ? Press.Mode.TAP : m;
+    }
+
+    static void setPress(Context c, Press.Mode mode) {
+        prefs(c).edit().putString(KEY_PRESS, mode.id).apply();
     }
 
     static boolean hideUnlocked(Context c) {
@@ -136,7 +147,7 @@ final class NavStore {
         VolumeLimits.Stream[] streams = VolumeLimits.Stream.values();
         VolumeLimits[] limits = new VolumeLimits[streams.length];
         for (VolumeLimits.Stream s : streams) limits[s.ordinal()] = limits(c, s);
-        return new NavBackup(backRight(c), lightBar(c), hideUnlocked(c), blockPullDown(c), pattern(c),
+        return new NavBackup(backRight(c), lightBar(c), press(c), hideUnlocked(c), blockPullDown(c), pattern(c),
                 volumeKeys(c), limits);
     }
 
@@ -149,6 +160,7 @@ final class NavStore {
         SharedPreferences.Editor e = prefs(c).edit()
                 .putBoolean(KEY_BACK_RIGHT, b.backRight)
                 .putBoolean(KEY_LIGHT_BAR, b.lightBar)
+                .putString(KEY_PRESS, b.press.id)
                 .putBoolean(KEY_HIDE_UNLOCKED, b.hideUnlocked)
                 .putBoolean(KEY_BLOCK_PULLDOWN, b.blockPullDown)
                 .putString(KEY_VOLUME_KEYS, b.volumeKeys.id);

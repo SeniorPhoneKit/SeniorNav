@@ -10,6 +10,7 @@ import android.os.Build;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -152,11 +153,13 @@ final class Bar {
     /**
      * {@code backRight}: Home on the left and Back on the right instead of the default.
      * {@code light}: white bar with dark icons instead of the default dark bar.
+     * {@code press}: how firmly the buttons must be pressed.
      */
-    static View view(Context c, int heightPx, boolean backRight, boolean light, Actions actions) {
+    static View view(Context c, int heightPx, boolean backRight, boolean light, Press.Mode press,
+            Actions actions) {
         int bg = Ui.color(light ? Palette.Role.BAR_LIGHT : Palette.Role.BAR);
         int fg = Ui.color(light ? Palette.Role.ON_BAR_LIGHT : Palette.Role.ON_BAR);
-        Palette.Role press = light ? Palette.Role.PRESS_ON_CARD : Palette.Role.PRESS_ON_COLOR;
+        Palette.Role ripple = light ? Palette.Role.PRESS_ON_CARD : Palette.Role.PRESS_ON_COLOR;
         LinearLayout bar = new LinearLayout(c);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         // "left" and "right" mean the screen's sides, also in right-to-left languages.
@@ -173,8 +176,8 @@ final class Bar {
             bar.setBackgroundColor(bg);
         }
 
-        View back = half(c, heightPx, fg, bg, press, R.drawable.ic_arrow_back, R.string.bar_back, actions::back);
-        View home = half(c, heightPx, fg, bg, press, R.drawable.ic_home, R.string.bar_home, actions::home);
+        View back = half(c, heightPx, fg, bg, ripple, press, R.drawable.ic_arrow_back, R.string.bar_back, actions::back);
+        View home = half(c, heightPx, fg, bg, ripple, press, R.drawable.ic_home, R.string.bar_home, actions::home);
         View first = backRight ? home : back;
         View second = backRight ? back : home;
         bar.addView(first, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
@@ -193,11 +196,11 @@ final class Bar {
      * than the font scale, so they always fit the bar. Display size makes the
      * bar and everything on it bigger together.
      */
-    private static View half(Context c, int heightPx, int fg, int bg, Palette.Role press,
-            int icon, int label, Runnable action) {
+    private static View half(Context c, int heightPx, int fg, int bg, Palette.Role ripple,
+            Press.Mode press, int icon, int label, Runnable action) {
         LinearLayout b = new LinearLayout(c);
         b.setGravity(Gravity.CENTER);
-        b.setBackground(Ui.ripple(c, press, bg, 0, 0));
+        b.setBackground(Ui.ripple(c, ripple, bg, 0, 0));
         b.setClickable(true);
         b.setFocusable(true);
         b.setContentDescription(c.getString(label));
@@ -205,6 +208,7 @@ final class Bar {
             v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
             action.run();
         });
+        if (press != Press.Mode.TAP) requireHold(b, press.holdMs);
 
         ImageView i = new ImageView(c);
         i.setImageResource(icon);
@@ -225,5 +229,46 @@ final class Bar {
         t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         b.addView(t);
         return b;
+    }
+
+    /**
+     * The button acts only once a finger has rested on it for holdMs, while it
+     * still rests, so the buzz and the action tell the senior to let go. A
+     * finger that lifts early, slides away or is joined by a second one does
+     * nothing. Only touches are held back: a screen reader's or switch's click
+     * goes to performClick directly and works at once.
+     */
+    @SuppressLint("ClickableViewAccessibility") // the hold ends in performClick
+    private static void requireHold(View b, int holdMs) {
+        Press press = new Press(Ui.dp(b.getContext(), Press.WANDER_DP));
+        Runnable held = () -> {
+            b.setPressed(false);
+            // the bar may have been hidden or rebuilt under the finger
+            if (press.held() && b.isAttachedToWindow() && b.isShown()) b.performClick();
+        };
+        b.setOnTouchListener((v, e) -> {
+            boolean on;
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    v.removeCallbacks(held);
+                    press.down(e.getX(), e.getY());
+                    v.drawableHotspotChanged(e.getX(), e.getY());
+                    v.setPressed(true);
+                    v.postDelayed(held, holdMs);
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    on = press.move(e.getX(), e.getY());
+                    break;
+                default: // up, cancel, a second finger
+                    press.cancel();
+                    on = false;
+                    break;
+            }
+            if (!on) {
+                v.removeCallbacks(held);
+                v.setPressed(false);
+            }
+            return true;
+        });
     }
 }

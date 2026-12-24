@@ -16,6 +16,7 @@ final class Automation {
     static final String BAR_SHOW = PREFIX + "BAR_SHOW";
     static final String BAR_SIDES = PREFIX + "BAR_SIDES";
     static final String BAR_COLOUR = PREFIX + "BAR_COLOUR";
+    static final String BAR_PRESS = PREFIX + "BAR_PRESS";
     static final String BACK = PREFIX + "BACK";
     static final String HOME = PREFIX + "HOME";
     static final String BAR_UNLOCKED = PREFIX + "BAR_UNLOCKED";
@@ -28,6 +29,8 @@ final class Automation {
     static final String EXTRA_BACK = "back";
     /** BAR_COLOUR: "dark" or "light". */
     static final String EXTRA_COLOUR = "colour";
+    /** BAR_PRESS: "tap", "short" or "long" (Press.parse). */
+    static final String EXTRA_PRESS = "press";
     /** BAR_UNLOCKED: "on" (hide the bar while unlocked) or "off". */
     static final String EXTRA_HIDE = "hide";
     /** PULLDOWN: "on" (block pulling down while locked) or "off". */
@@ -39,7 +42,7 @@ final class Automation {
     static final String EXTRA_MIN = "min";
     static final String EXTRA_MAX = "max";
 
-    enum Command { BAR_HIDE, BAR_SHOW, BAR_SIDES, BAR_COLOUR, BACK, HOME,
+    enum Command { BAR_HIDE, BAR_SHOW, BAR_SIDES, BAR_COLOUR, BAR_PRESS, BACK, HOME,
         BAR_UNLOCKED, VOLUME_KEYS, VOLUME_LIMIT, PATTERN_REMOVE, PULLDOWN }
 
     /** The command an action stands for, or null if it is none of ours. */

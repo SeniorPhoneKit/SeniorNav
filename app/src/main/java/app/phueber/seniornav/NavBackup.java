@@ -7,7 +7,7 @@ import java.util.Map;
  * The helper's settings as they go into a backup file (see Backup), and back.
  * Pure, so it is unit tested; NavSettingsBackup reads and writes NavStore.
  *
- * Saved: the button order, the bar colour, hiding while unlocked, blocking
+ * Saved: the button order, the bar colour, how firmly to press, hiding while unlocked, blocking
  * the pull-down while locked, the volume
  * pattern, the volume-button mode and the limits. Not saved: whether the
  * service is switched on (a system switch the helper turns on in
@@ -15,11 +15,11 @@ import java.util.Map;
  * state, not a setting), and the lock, which is SeniorLauncher's.
  *
  * <pre>
- * {"backRight": false, "lightBar": true, "hideWhileUnlocked": true, "blockPullDown": false,
+ * {"backRight": false, "lightBar": true, "press": "tap", "hideWhileUnlocked": true, "blockPullDown": false,
  *  "pattern": "UUDD", "volumeKeys": "limits",
  *  "limits": {"ring": {"min": 2, "max": 5}, "media": {"min": 0}, "alarm": {"min": 3}}}
  * </pre>
- * A missing field takes the default (no pattern; pull-down not blocked; a
+ * A missing field takes the default (no pattern; pull-down not blocked; press "tap"; a
  * missing "max" is the top).
  * A wrong type or an invalid value (a pattern without both directions, an
  * unknown mode, a maximum below the minimum) makes the file unreadable:
@@ -31,6 +31,7 @@ final class NavBackup {
 
     final boolean backRight;
     final boolean lightBar;
+    final Press.Mode press;
     final boolean hideUnlocked;
     final boolean blockPullDown;
     /** Normalised, or null for none. */
@@ -39,10 +40,11 @@ final class NavBackup {
     /** Indexed by VolumeLimits.Stream.ordinal(). */
     final VolumeLimits[] limits;
 
-    NavBackup(boolean backRight, boolean lightBar, boolean hideUnlocked, boolean blockPullDown,
-            String pattern, VolumeKeys.Mode volumeKeys, VolumeLimits[] limits) {
+    NavBackup(boolean backRight, boolean lightBar, Press.Mode press, boolean hideUnlocked,
+            boolean blockPullDown, String pattern, VolumeKeys.Mode volumeKeys, VolumeLimits[] limits) {
         this.backRight = backRight;
         this.lightBar = lightBar;
+        this.press = press == null ? Press.Mode.TAP : press;
         this.hideUnlocked = hideUnlocked;
         this.blockPullDown = blockPullDown;
         this.pattern = VolumePattern.normalize(pattern);
@@ -63,6 +65,7 @@ final class NavBackup {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("backRight", backRight);
         m.put("lightBar", lightBar);
+        m.put("press", press.id);
         m.put("hideWhileUnlocked", hideUnlocked);
         m.put("blockPullDown", blockPullDown);
         if (pattern != null) m.put("pattern", pattern);
@@ -87,6 +90,8 @@ final class NavBackup {
         }
         String rawMode = Backup.string(m, "volumeKeys", null);
         VolumeKeys.Mode mode = rawMode == null ? VolumeKeys.Mode.NORMAL : modeById(rawMode);
+        String rawPress = Backup.string(m, "press", null);
+        Press.Mode press = rawPress == null ? Press.Mode.TAP : pressById(rawPress);
         VolumeLimits[] limits = new VolumeLimits[VolumeLimits.Stream.values().length];
         Object rawLimits = m.get("limits");
         Map<String, Object> all = rawLimits == null ? new LinkedHashMap<>()
@@ -106,8 +111,14 @@ final class NavBackup {
             limits[s.ordinal()] = new VolumeLimits(min, max);
         }
         return new NavBackup(Backup.bool(m, "backRight", false), Backup.bool(m, "lightBar", false),
+                press,
                 Backup.bool(m, "hideWhileUnlocked", true), Backup.bool(m, "blockPullDown", false),
                 pattern, mode, limits);
+    }
+
+    private static Press.Mode pressById(String id) throws Backup.Failure {
+        for (Press.Mode mode : Press.Mode.values()) if (mode.id.equals(id)) return mode;
+        throw new Backup.Failure(Backup.ERROR_MALFORMED, "press " + id);
     }
 
     /** Only the stored ids: the file is written by the app, not typed by people. */

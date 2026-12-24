@@ -53,6 +53,10 @@ Needs Android 8.0 or newer.
 6. Under **Button order**, choose **Back on the left** (the default) or **Back
    on the right**. The bar changes at once.
 7. Under **Bar colour**, choose **Dark bar** (the default) or **Light bar**.
+8. If fingers often brush the bar by accident, choose **Short press** or
+   **Longer press** under **Pressing Back and Home**. The buttons then work only
+   when held until the phone buzzes (about a third or two thirds of a second);
+   a finger sliding over them does nothing. The default is **Tap**.
 
 Next to each of these setup buttons, **How? Show the steps** shows the same
 steps on the phone, numbered, with the button to go there.
@@ -138,6 +142,7 @@ the package `app.phueber.seniornav`; extras are text.
 | Broadcast | `app.phueber.seniornav.action.BAR_SHOW` | none | Shows the paused bar again |
 | Broadcast | `app.phueber.seniornav.action.BAR_SIDES` | `back` = `left` or `right` | Puts Back on that side, Home on the other |
 | Broadcast | `app.phueber.seniornav.action.BAR_COLOUR` | `colour` = `dark` or `light` | Dark bar with white icons, or white bar with dark icons |
+| Broadcast | `app.phueber.seniornav.action.BAR_PRESS` | `press` = `tap`, `short` or `long` | Back and Home work on a tap, a short press or a longer press |
 | Broadcast | `app.phueber.seniornav.action.BACK` | none | Presses Back (only while the bar's service is on) |
 | Broadcast | `app.phueber.seniornav.action.HOME` | none | Presses Home (only while the bar's service is on) |
 | Broadcast | `app.phueber.seniornav.action.BAR_UNLOCKED` | `hide` = `on` or `off` | Hide the bar while the home screen is unlocked, or keep it |
@@ -234,6 +239,11 @@ Benötigt Android 8.0 oder neuer.
    rechts** wählen. Die Leiste ändert sich sofort.
 7. Unter **Farbe der Leiste** **Dunkle Leiste** (Standard) oder **Helle Leiste**
    wählen.
+8. Wenn Finger die Leiste oft aus Versehen streifen, unter **Zurück und Start
+   drücken** **Kurz drücken** oder **Länger drücken** wählen. Die Tasten wirken
+   dann erst, wenn man sie hält, bis das Telefon vibriert (etwa eine drittel
+   oder zwei drittel Sekunde); ein Finger, der darüber streicht, bewirkt nichts.
+   Standard ist **Antippen**.
 
 Neben jeder dieser Einrichtungstasten zeigt **Wie? Schritte zeigen** dieselben
 Schritte auf dem Telefon, nummeriert, mit der Taste, die dorthin führt.
@@ -332,6 +342,7 @@ Text.
 | Broadcast | `app.phueber.seniornav.action.BAR_SHOW` | keine | Zeigt die pausierte Leiste wieder |
 | Broadcast | `app.phueber.seniornav.action.BAR_SIDES` | `back` = `left` oder `right` | Legt Zurück auf diese Seite, Start auf die andere |
 | Broadcast | `app.phueber.seniornav.action.BAR_COLOUR` | `colour` = `dark` oder `light` (auch `dunkel`/`hell`) | Dunkle Leiste mit weißen Symbolen oder helle mit dunklen |
+| Broadcast | `app.phueber.seniornav.action.BAR_PRESS` | `press` = `tap`, `short` oder `long` | Zurück und Start wirken beim Antippen, kurzen oder längeren Drücken |
 | Broadcast | `app.phueber.seniornav.action.BACK` | keine | Drückt Zurück (nur, wenn der Dienst der Leiste an ist) |
 | Broadcast | `app.phueber.seniornav.action.HOME` | keine | Drückt Start (nur, wenn der Dienst der Leiste an ist) |
 | Broadcast | `app.phueber.seniornav.action.BAR_UNLOCKED` | `hide` = `on` oder `off` (auch `an`/`aus`) | Leiste ausblenden, solange die Startseite entsperrt ist, oder zeigen |

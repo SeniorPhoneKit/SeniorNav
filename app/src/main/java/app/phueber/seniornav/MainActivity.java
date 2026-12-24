@@ -138,6 +138,7 @@ public final class MainActivity extends Activity {
         if (!locked) {
             addSidesSection();
             addColourSection();
+            addPressSection();
             addUnlockedSection();
             addPullDownSection(lock);
             addPatternSection(lock);
@@ -248,6 +249,19 @@ public final class MainActivity extends Activity {
         b.setOnClickListener(v -> choose.run());
         content.addView(b, Ui.fullWidth(this, 12));
         return b;
+    }
+
+    /** How firmly Back and Home must be pressed, against fingers that brush over the bar. */
+    private void addPressSection() {
+        heading(R.string.press_heading);
+        content.addView(Ui.text(this, getString(R.string.press_what), Ui.TEXT_BODY), Ui.fullWidth(this, 8));
+        Press.Mode now = NavStore.press(this);
+        choice(getString(R.string.press_tap), now == Press.Mode.TAP,
+                () -> NavStore.setPress(this, Press.Mode.TAP));
+        choice(getString(R.string.press_short), now == Press.Mode.SHORT,
+                () -> NavStore.setPress(this, Press.Mode.SHORT));
+        choice(getString(R.string.press_long), now == Press.Mode.LONG,
+                () -> NavStore.setPress(this, Press.Mode.LONG));
     }
 
     /** Whether the bar steps aside while the helper has unlocked SeniorLauncher. */

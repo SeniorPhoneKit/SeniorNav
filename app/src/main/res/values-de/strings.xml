@@ -34,6 +34,11 @@
     <string name="colour_dark">Dunkle Leiste</string>
     <string name="colour_light">Helle Leiste</string>
     <string name="sides_chosen">✓ %1$s (gewählt)</string>
+    <string name="press_heading">Zurück und Start drücken</string>
+    <string name="press_what">Wenn Finger die Leiste oft aus Versehen streifen, wählen Sie Drücken: die Taste halten, bis das Telefon vibriert.</string>
+    <string name="press_tap">Antippen</string>
+    <string name="press_short">Kurz drücken</string>
+    <string name="press_long">Länger drücken</string>
 
     <string name="nav_heading">Navigationstasten</string>
     <string name="nav_three_button">Dieses Telefon nutzt die Bedienung über 3 Schaltflächen.</string>

@@ -36,6 +36,11 @@
     <string name="colour_dark">Dark bar</string>
     <string name="colour_light">Light bar</string>
     <string name="sides_chosen">✓ %1$s (chosen)</string>
+    <string name="press_heading">Pressing Back and Home</string>
+    <string name="press_what">If fingers often brush the bar by accident, choose a press: hold the button until the phone buzzes.</string>
+    <string name="press_tap">Tap</string>
+    <string name="press_short">Short press</string>
+    <string name="press_long">Longer press</string>
 
     <string name="nav_heading">Navigation buttons</string>
     <string name="nav_three_button">This phone uses 3-button navigation.</string>

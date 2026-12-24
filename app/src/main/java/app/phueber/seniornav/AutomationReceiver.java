@@ -67,6 +67,14 @@ public final class AutomationReceiver extends BroadcastReceiver {
                     NavStore.setLightBar(ctx, light);
                 }
                 break;
+            case BAR_PRESS:
+                Press.Mode firm = Press.parse(intent.getStringExtra(Automation.EXTRA_PRESS));
+                if (firm == null) {
+                    Log.w(TAG, "BAR_PRESS needs extra press=tap, short or long");
+                } else {
+                    NavStore.setPress(ctx, firm);
+                }
+                break;
             case BACK:
                 press(AccessibilityService.GLOBAL_ACTION_BACK);
                 break;
