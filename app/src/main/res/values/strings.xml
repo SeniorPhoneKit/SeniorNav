@@ -92,6 +92,7 @@
     <string name="keys_limits">Stay within the limits</string>
     <string name="keys_off">Do nothing</string>
     <string name="keys_explain">While the phone rings or during a call the buttons always work normally. Holding both buttons is Android\'s accessibility shortcut and is not affected.</string>
+    <string name="keys_alarm_note">Note: while locked, the volume buttons may then not turn off a ringing alarm. The big Turn off button on the screen always does.</string>
 
     <string name="limits_heading">Volume limits while locked</string>
     <string name="limits_explain">Also when the volume is changed in another way, for example with the slider, it is brought back into these limits.</string>

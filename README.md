@@ -101,6 +101,9 @@ These settings are on the app's screen while the home screen is unlocked.
   the limits** or **Do nothing**. The pattern still works with each. While the
   phone rings or during a call the buttons always work normally, and holding
   both buttons (Android's accessibility shortcut) is not affected.
+  Note: with **Stay within the limits** or **Do nothing**, the volume buttons
+  may not turn off a ringing alarm while locked; the big button on the screen
+  always does.
 - **Volume limits while locked** (with **Stay within the limits**): the
   lowest and highest ring and media volume, and the lowest alarm volume. A
   change made another way, for example with the slider, is brought back too.
@@ -295,6 +298,9 @@ entsperrt ist.
   allen dreien. Während das Telefon klingelt oder bei einem Anruf funktionieren
   die Tasten immer normal, und beide Tasten gedrückt halten (die
   Bedienungshilfen-Verknüpfung von Android) bleibt unberührt.
+  Hinweis: Mit **In den Grenzen bleiben** oder **Nichts tun** schalten die
+  Lautstärketasten einen klingelnden Wecker, wenn gesperrt, eventuell nicht
+  aus; die große Taste auf dem Bildschirm schaltet ihn immer aus.
 - **Lautstärkegrenzen, wenn gesperrt** (mit **In den Grenzen bleiben**):
   niedrigste und höchste Klingelton- und Medienlautstärke und die niedrigste
   Weckerlautstärke. Eine Änderung auf anderem Weg, zum Beispiel mit dem

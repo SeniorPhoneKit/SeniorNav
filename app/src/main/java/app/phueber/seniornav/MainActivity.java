@@ -421,6 +421,10 @@ public final class MainActivity extends Activity {
         choice(getString(R.string.keys_off), mode == VolumeKeys.Mode.OFF,
                 () -> NavStore.setVolumeKeys(this, VolumeKeys.Mode.OFF));
         content.addView(Ui.muted(this, getString(R.string.keys_explain)), Ui.fullWidth(this, 12));
+        if (mode != VolumeKeys.Mode.NORMAL) {
+            content.addView(Ui.text(this, getString(R.string.keys_alarm_note), Ui.TEXT_BODY),
+                    Ui.fullWidth(this, 12));
+        }
         if (mode != VolumeKeys.Mode.LIMITS) return;
 
         heading(R.string.limits_heading);

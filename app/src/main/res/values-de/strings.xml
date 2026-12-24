@@ -90,6 +90,7 @@
     <string name="keys_limits">In den Grenzen bleiben</string>
     <string name="keys_off">Nichts tun</string>
     <string name="keys_explain">Während das Telefon klingelt oder bei einem Anruf funktionieren die Tasten immer normal. Beide Tasten gedrückt halten ist die Bedienungshilfen-Verknüpfung von Android und bleibt unberührt.</string>
+    <string name="keys_alarm_note">Hinweis: Wenn gesperrt, schalten die Lautstärketasten einen klingelnden Wecker dann eventuell nicht aus. Die große Taste „Ausschalten“ auf dem Bildschirm schaltet ihn immer aus.</string>
 
     <string name="limits_heading">Lautstärkegrenzen, wenn gesperrt</string>
     <string name="limits_explain">Auch wenn die Lautstärke anders geändert wird, zum Beispiel mit dem Schieberegler, wird sie in diese Grenzen zurückgeholt.</string>
