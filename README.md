@@ -7,7 +7,8 @@ A fixed bar at the bottom of the screen with two big buttons, **Back** and
 the phone's own small navigation buttons. It cannot be moved or swiped away by
 accident.
 
-English and German. The app follows the phone's language.
+English and German. What the senior sees is also in French, Italian,
+Portuguese, Spanish and Dutch. The app follows the phone's language.
 
 [Deutsch weiter unten](#seniornav-deutsch)
 
@@ -201,7 +202,8 @@ und **Start**, in jeder App (WhatsApp, Kamera, Browser, ...). Sie liegt über de
 kleinen Navigationstasten des Telefons. Sie lässt sich nicht aus Versehen
 verschieben oder wegwischen.
 
-Deutsch und Englisch. Die App folgt der Sprache des Telefons.
+Deutsch und Englisch. Was die Seniorin oder der Senior sieht, gibt es auch auf
+Französisch, Italienisch, Portugiesisch, Spanisch und Niederländisch. Die App folgt der Sprache des Telefons.
 
 ## Was man sieht
 

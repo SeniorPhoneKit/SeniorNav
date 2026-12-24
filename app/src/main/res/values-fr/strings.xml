@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what the senior sees. The helper's texts are left out on purpose and appear in English. -->
+<resources>
+    <string name="app_name">Retour et Accueil</string>
+    <string name="back">Retour</string>
+    <string name="bar_back">Retour</string>
+    <string name="bar_home">Accueil</string>
+    <string name="pattern_locked">Verrouillé</string>
+    <string name="pattern_unlocked">Déverrouillé</string>
+</resources>

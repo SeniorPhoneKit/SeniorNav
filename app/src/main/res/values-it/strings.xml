@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what the senior sees. The helper's texts are left out on purpose and appear in English. -->
+<resources>
+    <string name="app_name">Indietro e Inizio</string>
+    <string name="back">Indietro</string>
+    <string name="bar_back">Indietro</string>
+    <string name="bar_home">Inizio</string>
+    <string name="pattern_locked">Bloccato</string>
+    <string name="pattern_unlocked">Sbloccato</string>
+</resources>

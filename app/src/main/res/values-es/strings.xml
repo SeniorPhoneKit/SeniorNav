@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what the senior sees. The helper's texts are left out on purpose and appear in English. -->
+<resources>
+    <string name="app_name">Atrás e Inicio</string>
+    <string name="back">Atrás</string>
+    <string name="bar_back">Atrás</string>
+    <string name="bar_home">Inicio</string>
+    <string name="pattern_locked">Bloqueado</string>
+    <string name="pattern_unlocked">Desbloqueado</string>
+</resources>

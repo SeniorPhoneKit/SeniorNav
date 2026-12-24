@@ -19,6 +19,11 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md).
   accessibility policy and the users' trust rest on.
 - **English and German.** Every user-visible string goes in both
   `res/values/strings.xml` and `res/values-de/strings.xml`.
+- **French, Italian, Portuguese (Portugal), Spanish and Dutch: only what the
+  senior sees**, in the polite form; the helper's texts appear in English. A new
+  text for the senior goes into all of these too, with the same word for the same
+  thing in every Senior app (Back, Home, Call, Hang up). `TranslationsTest` checks
+  that none is missing and that the placeholders match.
 - **Big and plain.** High contrast, state shown in words as well as by colour.
   Exception: the helper-only step cards (`Steps`) use normal Android sizes.
 

@@ -467,3 +467,11 @@ permission (see Bar state for other apps); `BackupProvider` too, checking the ca
   overlay behaviour (layering, insets, keyboard, keyguard) and the volume
   keys of real phones (OEM volume panels, which stream a press changes) still
   need a run on real phones.
+
+## Languages
+
+`values` (English) and `values-de` are complete. `values-fr`, `-it`, `-pt-rPT`,
+`-es` and `-nl` hold only what the senior sees; Android shows the helper's texts
+in English there. Lint cannot tell a left-out text from a forgotten one, so its
+`MissingTranslation` check is off and `TranslationsTest` checks that German is
+complete, that the five others hold the same texts, and that placeholders match.
