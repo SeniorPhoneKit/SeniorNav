@@ -2,6 +2,7 @@ package app.phueber.seniornav;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -92,5 +93,15 @@ public class AutomationTest {
         assertEquals(Automation.BAD, Automation.step("101", false));
         assertEquals(VolumeLimits.NO_MAX, Automation.step("top", true));
         assertEquals(Automation.BAD, Automation.step("top", false));
+    }
+
+    /** A command missing from the manifest's filter never arrives, without any error. */
+    @Test public void manifestLetsEveryCommandIn() throws Exception {
+        String manifest = new String(java.nio.file.Files.readAllBytes(
+                java.nio.file.Paths.get("src/main/AndroidManifest.xml")), "UTF-8");
+        for (Automation.Command c : Automation.Command.values()) {
+            String action = "\"app.phueber.seniornav.action." + c + "\"";
+            assertTrue(action, manifest.contains(action));
+        }
     }
 }
