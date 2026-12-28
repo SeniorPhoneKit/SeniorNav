@@ -204,11 +204,13 @@ final class Bar {
         b.setClickable(true);
         b.setFocusable(true);
         b.setContentDescription(c.getString(label));
+        boolean[] buzzed = {false}; // guard already buzzed for this press
         b.setOnClickListener(v -> {
-            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            if (!buzzed[0]) v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            buzzed[0] = false;
             action.run();
         });
-        if (!touch.equals(Touch.Setting.NORMAL)) guard(b, touch);
+        if (!touch.equals(Touch.Setting.NORMAL)) guard(b, touch, buzzed);
 
         ImageView i = new ImageView(c);
         i.setImageResource(icon);
@@ -232,28 +234,29 @@ final class Bar {
     }
 
     /**
-     * Holds back accidental touches (Touch). With a shortest press the button
-     * acts as soon as the finger has rested that long, while it still rests, so
-     * the buzz and the action tell the senior to let go; without one, when the
-     * finger lifts. A finger that lifts early, slides away or is joined by a
-     * second one does nothing. Only touches are held back: a screen reader's or
-     * switch's click goes to performClick directly and works at once.
+     * Holds back accidental touches (Touch). The button acts when the finger
+     * lifts, never before: until then a slow slide looks like a resting finger.
+     * With a shortest press the phone buzzes as soon as the finger has rested
+     * that long, which tells the senior to let go. A finger that lifts early,
+     * slides away or is joined by a second one does nothing. Only touches are
+     * held back: a screen reader's or switch's click goes to performClick
+     * directly and works at once.
      */
     @SuppressLint("ClickableViewAccessibility") // ends in performClick
-    private static void guard(View b, Touch.Setting setting) {
+    private static void guard(View b, Touch.Setting setting, boolean[] buzzed) {
         Touch[] now = {null}; // the touch that may still act; null once it did or may not
         Runnable rested = () -> {
-            b.setPressed(false);
-            boolean counts = now[0] != null;
-            now[0] = null;
             // the bar may have been hidden or rebuilt under the finger
-            if (counts && b.isAttachedToWindow() && b.isShown()) b.performClick();
+            if (now[0] == null || !b.isAttachedToWindow() || !b.isShown()) return;
+            b.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            buzzed[0] = true;
         };
         b.setOnTouchListener((v, e) -> {
             int action = e.getActionMasked();
             // A screen reader's double tap may arrive as a very short touch.
             if (action == MotionEvent.ACTION_DOWN && !TouchGuard.exploring(v.getContext())) {
                 v.removeCallbacks(rested);
+                buzzed[0] = false;
                 now[0] = new Touch(e.getX(), e.getY(), TouchGuard.wanderPx(v.getContext()));
                 v.drawableHotspotChanged(e.getX(), e.getY());
                 v.setPressed(true);
@@ -261,6 +264,7 @@ final class Bar {
                 return true;
             }
             if (action == MotionEvent.ACTION_DOWN) {
+                buzzed[0] = false;
                 now[0] = null;
                 return false; // for the view itself, like the rest of this touch
             }
@@ -268,14 +272,16 @@ final class Bar {
             now[0].move(e.getX(), e.getY());
             if (action == MotionEvent.ACTION_MOVE && !now[0].slid()) return true;
             // Lifted, slid or cancelled. The touch's own times decide: on a busy
-            // phone the lift can be handled before the clock above, and a press
-            // that was long enough must not be lost.
+            // phone the lift can be handled before the clock above (it then
+            // buzzes with the click), and a press that was long enough must
+            // not be lost.
             boolean counts = action == MotionEvent.ACTION_UP
                     && !now[0].drops(setting, Touch.Rule.FULL, e.getEventTime() - e.getDownTime());
             now[0] = null;
             v.removeCallbacks(rested);
             v.setPressed(false);
             if (counts && v.isShown()) v.performClick();
+            buzzed[0] = false; // a slide after the buzz: the next click buzzes again
             return true;
         });
     }
