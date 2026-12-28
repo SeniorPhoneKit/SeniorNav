@@ -105,6 +105,8 @@ public final class NavBarService extends AccessibilityService {
     private boolean dreaming;
     /** SeniorLauncher's lock, re-read on every change of its uri. */
     private LockState lock = LockState.NONE;
+    /** lockChanges is registered (not possible before SeniorLauncher is installed). */
+    private boolean observingLauncher;
     private VolumeGuard volume;
 
     /** The invisible strip over the status bar, attached only while blocking applies. */
@@ -154,7 +156,8 @@ public final class NavBarService extends AccessibilityService {
     /**
      * SeniorLauncher installed, updated, removed or its data cleared: none of
      * these notify the lock uri, so read the lock again (without it, a bar
-     * hidden "while unlocked" would stay hidden after SeniorLauncher is gone).
+     * hidden "while unlocked" would stay hidden after SeniorLauncher is gone,
+     * and one installed after the bar was switched on would not be followed).
      */
     private final BroadcastReceiver launcherPackage = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -190,11 +193,6 @@ public final class NavBarService extends AccessibilityService {
         }
         volume = new VolumeGuard(this, handler);
         volume.start();
-        try {
-            getContentResolver().registerContentObserver(LauncherLock.STATE, false, lockChanges);
-        } catch (RuntimeException ignored) {
-            // SeniorLauncher not installed: no lock to follow
-        }
         readLock();
         updateKeyFilter();
         NavStore.prefs(this).registerOnSharedPreferenceChangeListener(settings);
@@ -238,11 +236,28 @@ public final class NavBarService extends AccessibilityService {
 
     private void readLock() {
         if (!running) return;
+        observeLauncher(); // before reading, so no change falls in between
         lock = LauncherLock.read(this);
         volume.setLock(lock);
         LauncherTouch.follow(this); // shared next to the lock
         followTouch();
         refresh();
+    }
+
+    /**
+     * Follows SeniorLauncher's lock uri. Android refuses while no app has that
+     * provider, so every readLock tries again until it worked: SeniorLauncher
+     * may be installed long after the bar was switched on. Once registered it
+     * stays, also while SeniorLauncher is updated or reinstalled.
+     */
+    private void observeLauncher() {
+        if (observingLauncher) return;
+        try {
+            getContentResolver().registerContentObserver(LauncherLock.STATE, false, lockChanges);
+            observingLauncher = true;
+        } catch (RuntimeException e) {
+            // SeniorLauncher not installed: no lock to follow yet
+        }
     }
 
     /** Another touch setting, here or on the home screen: a new bar that follows it. */
@@ -290,6 +305,7 @@ public final class NavBarService extends AccessibilityService {
         instance = null;
         NavStore.prefs(this).unregisterOnSharedPreferenceChangeListener(settings);
         getContentResolver().unregisterContentObserver(lockChanges);
+        observingLauncher = false;
         if (volume != null) volume.stop();
         handler.removeCallbacks(refresh);
         handler.removeCallbacks(retryAttach);
