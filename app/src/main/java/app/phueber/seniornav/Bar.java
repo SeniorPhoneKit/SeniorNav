@@ -206,7 +206,7 @@ final class Bar {
         b.setContentDescription(c.getString(label));
         boolean[] buzzed = {false}; // guard already buzzed for this press
         b.setOnClickListener(v -> {
-            if (!buzzed[0]) v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            if (!buzzed[0]) buzz(v, touch);
             buzzed[0] = false;
             action.run();
         });
@@ -233,6 +233,12 @@ final class Bar {
         return b;
     }
 
+    /** The bar always buzzes; with vibrate on touch also while touch vibration is off in the phone's settings. */
+    private static void buzz(View v, Touch.Setting setting) {
+        if (setting.vibrate) TouchGuard.vibrate(v);
+        else v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+    }
+
     /**
      * Holds back accidental touches (Touch). The button acts when the finger
      * lifts, never before: until then a slow slide looks like a resting finger.
@@ -248,7 +254,7 @@ final class Bar {
         Runnable rested = () -> {
             // the bar may have been hidden or rebuilt under the finger
             if (now[0] == null || !b.isAttachedToWindow() || !b.isShown()) return;
-            b.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            buzz(b, setting);
             buzzed[0] = true;
         };
         b.setOnTouchListener((v, e) -> {
