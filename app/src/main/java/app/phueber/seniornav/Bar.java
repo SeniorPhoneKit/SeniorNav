@@ -210,7 +210,7 @@ final class Bar {
             buzzed[0] = false;
             action.run();
         });
-        if (!touch.equals(Touch.Setting.NORMAL)) guard(b, touch, buzzed);
+        if (touch.ignoresSliding()) guard(b, touch, buzzed);
 
         ImageView i = new ImageView(c);
         i.setImageResource(icon);

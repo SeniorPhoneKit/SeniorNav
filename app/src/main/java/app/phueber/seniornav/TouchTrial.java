@@ -64,6 +64,8 @@ final class TouchTrial extends TextView {
                 lastMs = e.getEventTime() - e.getDownTime();
                 touch = null;
                 refresh();
+                Touch.Setting s = setting.get();
+                if (s.vibrate && !last.drops(s, Touch.Rule.FULL, lastMs)) TouchGuard.vibrate(this);
                 return true;
             case MotionEvent.ACTION_CANCEL:
                 setPressed(false);

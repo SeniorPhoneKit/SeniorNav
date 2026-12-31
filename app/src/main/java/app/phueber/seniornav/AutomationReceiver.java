@@ -113,7 +113,7 @@ public final class AutomationReceiver extends BroadcastReceiver {
         String ms = intent.getStringExtra(Automation.EXTRA_SHORTEST_PRESS);
         String slide = intent.getStringExtra(Automation.EXTRA_IGNORE_SLIDING);
         Integer hold = Touch.holdExtra(ms);
-        Boolean ignore = Touch.slidingExtra(slide);
+        Boolean ignore = Touch.onOffExtra(slide);
         if ((ms == null && slide == null) || (ms != null && hold == null) || (slide != null && ignore == null)) {
             Log.w(TAG, "BAR_PRESS needs extra shortest_press (0 to 1000) and/or ignore_sliding (on or off)");
             return;
